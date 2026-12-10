@@ -13,6 +13,7 @@ from decimal import Decimal
 from email import policy
 from email.message import EmailMessage as MimeEmailMessage
 from email.parser import BytesParser
+from html.parser import HTMLParser
 from pathlib import Path
 from uuid import uuid4
 from urllib import request as urllib_request
@@ -1324,19 +1325,75 @@ def _gmail_notification_message(sender: str, recipients: str, account_email: str
     ))
 
 
+class _EmailHTMLTextParser(HTMLParser):
+    _BLOCK_TAGS = {
+        "address", "article", "blockquote", "br", "div", "footer", "h1", "h2",
+        "h3", "h4", "h5", "h6", "hr", "li", "p", "section", "table", "tr",
+    }
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+        self._ignored_tag = None
+        self._ignored_depth = 0
+
+    def handle_starttag(self, tag, attrs):
+        if self._ignored_tag:
+            if tag == self._ignored_tag:
+                self._ignored_depth += 1
+            return
+        if tag in {"head", "script", "style"}:
+            self._ignored_tag = tag
+            self._ignored_depth = 1
+        elif tag in self._BLOCK_TAGS:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        if self._ignored_tag:
+            if tag == self._ignored_tag:
+                self._ignored_depth -= 1
+                if not self._ignored_depth:
+                    self._ignored_tag = None
+            return
+        if tag in self._BLOCK_TAGS:
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        if not self._ignored_tag:
+            self.parts.append(data)
+
+
+def _clean_email_body(body: str) -> str:
+    if not re.search(r"<\s*/?\s*(?:!doctype|html|head|body|style|script|div|p|br|table)\b", body, re.IGNORECASE):
+        return body
+    parser = _EmailHTMLTextParser()
+    parser.feed(body)
+    text = "".join(parser.parts)
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    text = re.sub(r"\n[ \t]+", "\n", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
 def _message_body(payload: dict) -> str:
     if not payload:
         return ""
-    if payload.get("body", {}).get("data"):
-        return base64.urlsafe_b64decode(payload["body"]["data"] + "==").decode("utf-8", "replace")
-    for part in payload.get("parts", []) or []:
-        mime_type = part.get("mimeType", "")
-        if mime_type == "text/plain" and part.get("body", {}).get("data"):
-            return base64.urlsafe_b64decode(part["body"]["data"] + "==").decode("utf-8", "replace")
-    for part in payload.get("parts", []) or []:
-        text = _message_body(part)
-        if text:
-            return text
+    plain_text = []
+    html_text = []
+
+    def collect(part):
+        mime_type = part.get("mimeType", "").casefold()
+        data = part.get("body", {}).get("data")
+        if data and mime_type in {"text/plain", "text/html"}:
+            decoded = base64.urlsafe_b64decode(data + "=" * (-len(data) % 4)).decode("utf-8", "replace")
+            (plain_text if mime_type == "text/plain" else html_text).append(decoded)
+        for child in part.get("parts", []) or []:
+            collect(child)
+
+    collect(payload)
+    if plain_text:
+        return "\n\n".join(plain_text)
+    if html_text:
+        return _clean_email_body("\n\n".join(html_text))
     return ""
 
 
@@ -1803,7 +1860,7 @@ def gmail_thread_messages(
             "recipients": row.recipients,
             "cc_recipients": row.cc_recipients,
             "subject": row.subject,
-            "body_text": row.body_text,
+            "body_text": _clean_email_body(row.body_text),
             "account_email": thread.account.account_email,
             "sent_at": row.sent_at.isoformat(),
             "labels": row.labels,
@@ -3249,6 +3306,24 @@ def create_push_subscription(
         existing.auth = auth
     session.commit()
     return {"subscribed": True}
+
+
+@app.post("/api/push/subscriptions/status")
+def push_subscription_status(
+    body: dict = Body(...),
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
+):
+    endpoint = str(body.get("endpoint", "")).strip()
+    if not endpoint:
+        raise HTTPException(status_code=422, detail="A browser push endpoint is required")
+    subscription_id = session.scalar(
+        select(PushSubscription.id).where(
+            PushSubscription.user_id == user.id,
+            PushSubscription.endpoint == endpoint,
+        )
+    )
+    return {"subscribed": subscription_id is not None}
 
 
 @app.post("/api/push/test")

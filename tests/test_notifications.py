@@ -1,8 +1,10 @@
 import unittest
 from unittest.mock import Mock, patch
 
+from fastapi import HTTPException
+
 from gbob.models import AppState, Notification
-from main import _deliver_committed_notification_push, _notify
+from main import _deliver_committed_notification_push, _notify, push_subscription_status
 
 
 class NotificationTests(unittest.TestCase):
@@ -47,6 +49,29 @@ class NotificationTests(unittest.TestCase):
         self.assertEqual(notification.user_id, 9)
         self.assertEqual(notification.title, "Payment due")
         self.assertNotIn("gbob_pending_notification_push", session.info)
+
+    def test_push_subscription_status_checks_current_account(self):
+        session = Mock()
+        user = Mock(id=7)
+        endpoint = "https://push.example/device"
+
+        session.scalar.return_value = "subscription-id"
+        self.assertEqual(
+            push_subscription_status({"endpoint": endpoint}, user, session),
+            {"subscribed": True},
+        )
+
+        session.scalar.return_value = None
+        self.assertEqual(
+            push_subscription_status({"endpoint": endpoint}, user, session),
+            {"subscribed": False},
+        )
+
+    def test_push_subscription_status_requires_endpoint(self):
+        with self.assertRaises(HTTPException) as error:
+            push_subscription_status({}, Mock(id=7), Mock())
+
+        self.assertEqual(error.exception.status_code, 422)
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+import base64
 import datetime as dt
 import unittest
 
@@ -10,6 +11,34 @@ from gbob.models import EmailAccount, EmailMessage, EmailThread, User, Workspace
 
 
 class GmailInboxTests(unittest.TestCase):
+    def test_message_body_prefers_plain_text_and_strips_html_styles(self):
+        encode = lambda value: base64.urlsafe_b64encode(value.encode()).decode().rstrip("=")
+        payload = {
+            "mimeType": "multipart/alternative",
+            "parts": [
+                {
+                    "mimeType": "text/html",
+                    "body": {"data": encode("<html><head><style>.x{color:red}</style></head><body><p>Hello there</p></body></html>")},
+                },
+                {"mimeType": "text/plain", "body": {"data": encode("Readable plain text.")}},
+            ],
+        }
+
+        self.assertEqual(main._message_body(payload), "Readable plain text.")
+
+        html_only = {
+            "mimeType": "text/html",
+            "body": {"data": encode("<html><head><style>.x{color:red}</style></head><body><p>Hello there</p></body></html>")},
+        }
+        rendered_text = main._message_body(html_only)
+        self.assertEqual(rendered_text, "Hello there")
+        self.assertNotIn(".x{color:red}", rendered_text)
+
+    def test_thread_response_cleans_legacy_html_body(self):
+        body = "<html><head><style>.x{color:red}</style></head><body><p>Hello there</p></body></html>"
+
+        self.assertEqual(main._clean_email_body(body), "Hello there")
+
     def test_thread_and_message_responses_include_recipient_and_mailbox_details(self):
         engine = create_engine("sqlite+pysqlite:///:memory:")
         Base.metadata.create_all(engine)
@@ -72,6 +101,10 @@ class GmailInboxTests(unittest.TestCase):
                 self.assertEqual(messages[0]["account_email"], account.account_email)
                 self.assertEqual(messages[0]["recipients"], message.recipients)
                 self.assertEqual(messages[0]["cc_recipients"], message.cc_recipients)
+                message.body_text = "<html><head><style>.x{color:red}</style></head><body><p>Hello there</p></body></html>"
+                session.flush()
+                messages = main.gmail_thread_messages(thread.id, user, session)
+                self.assertEqual(messages[0]["body_text"], "Hello there")
                 message.labels = ["SENT", "Sent"]
                 session.flush()
                 self.assertEqual(main.gmail_threads(50, user, session)[0]["direction"], "Sent")
