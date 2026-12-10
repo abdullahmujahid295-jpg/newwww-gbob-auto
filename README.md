@@ -36,9 +36,9 @@ This repository is website-only. The optional Progressive Web App features run i
 
    ```powershell
    .\venv\Scripts\python.exe -m alembic upgrade head
-   .\venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+   .\venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8002
    ```
-5. Open <http://127.0.0.1:8000> and sign in with `ADMIN_USERNAME` and `ADMIN_PASSWORD` from `.env`.
+5. Open <http://127.0.0.1:8002> and sign in with `ADMIN_USERNAME` and `ADMIN_PASSWORD` from `.env`.
 
 The first successful server start creates the initial administrator account. Do not expose the development server directly to the internet.
 
@@ -88,5 +88,6 @@ Gmail watch and the pull-based Pub/Sub worker require `GOOGLE_CLOUD_PROJECT`, `P
 - Run `.\backup.ps1` to create an encrypted-storage-independent PostgreSQL dump in `backups/`. Restrict and store backups securely.
 - Sign-up and login sessions last 30 days. The browser stores the bearer token locally to sign in automatically on return; signing out removes it from this browser. Tokens are stateless, so signing out does not revoke sessions on other devices.
 - Vendor and team role restrictions are enforced on business-state and portal endpoints.
-#   g b o b - m a s t e r s - a p p - p r i v a t e  
+#   g b o b - m a s t e r s - a p p - p r i v a t e 
+ 
  
