@@ -1,6 +1,6 @@
 import unittest
 
-from main import classify_reply
+from backend.main import classify_reply
 
 
 class ReplyClassificationTests(unittest.TestCase):

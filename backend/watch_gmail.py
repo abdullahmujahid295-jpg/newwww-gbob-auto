@@ -5,9 +5,9 @@ from uuid import uuid4
 from googleapiclient.discovery import build
 from sqlalchemy import select
 
-from gbob.database import SessionLocal
-from gbob.models import EmailAccount, GmailWatch
-from main import _gmail_credentials, _gmail_pubsub_topic_name
+from backend.gbob.database import SessionLocal
+from backend.gbob.models import EmailAccount, GmailWatch
+from backend.main import _gmail_credentials, _gmail_pubsub_topic_name
 
 
 def _start_account_watch(account: EmailAccount, session) -> dict:

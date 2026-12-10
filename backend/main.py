@@ -35,8 +35,8 @@ from sqlalchemy import event, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, with_loader_criteria
 
-from gbob.database import SessionLocal, engine, get_db
-from gbob.models import (
+from backend.gbob.database import SessionLocal, engine, get_db
+from backend.gbob.models import (
     ActivityLog,
     AppState,
     Backlink,
@@ -67,7 +67,7 @@ from gbob.models import (
     Workspace,
     WorkspaceOwned,
 )
-from gbob.schemas import (
+from backend.gbob.schemas import (
     BacklinkInput,
     ClientInput,
     CommunicationInput,
@@ -79,7 +79,7 @@ from gbob.schemas import (
     VendorInput,
     WebsiteInput,
 )
-from gbob.security import (
+from backend.gbob.security import (
     check_login_rate_limit,
     check_signup_rate_limit,
     create_access_token,
@@ -3489,4 +3489,4 @@ def inbox_page():
     return RedirectResponse("/?view=inbox")
 
 
-app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="static")
+app.mount("/", StaticFiles(directory=Path(__file__).resolve().parent.parent / "frontend", html=True), name="static")

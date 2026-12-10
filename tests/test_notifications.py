@@ -3,8 +3,8 @@ from unittest.mock import Mock, patch
 
 from fastapi import HTTPException
 
-from gbob.models import AppState, Notification
-from main import _deliver_committed_notification_push, _notify, push_subscription_status
+from backend.gbob.models import AppState, Notification
+from backend.main import _deliver_committed_notification_push, _notify, push_subscription_status
 
 
 class NotificationTests(unittest.TestCase):
@@ -29,7 +29,7 @@ class NotificationTests(unittest.TestCase):
             }],
         )
         payload = session.info["gbob_pending_notification_push"][0]
-        with patch("main._send_browser_push") as send:
+        with patch("backend.main._send_browser_push") as send:
             _deliver_committed_notification_push(session)
         send.assert_called_once_with(7, payload)
         self.assertNotIn("gbob_pending_notification_push", session.info)

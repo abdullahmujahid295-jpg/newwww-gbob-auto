@@ -4,10 +4,10 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 from starlette.requests import Request
 
-import main  # Registers workspace isolation listeners on SQLAlchemy sessions.
-from gbob.database import Base
-from gbob.models import AppState, User, Vendor, Workspace
-from gbob.schemas import SignupRequest
+from backend import main  # Registers workspace isolation listeners on SQLAlchemy sessions.
+from backend.gbob.database import Base
+from backend.gbob.models import AppState, User, Vendor, Workspace
+from backend.gbob.schemas import SignupRequest
 
 
 class WorkspaceIsolationTests(unittest.TestCase):

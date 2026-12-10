@@ -7,3 +7,5 @@ __pycache__
 gbob.db
 backups
 .vscode
+node_modules
+.neon

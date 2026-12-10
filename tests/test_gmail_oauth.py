@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from fastapi import HTTPException
 
-from main import (
+from backend.main import (
     _decrypt_secret,
     _encrypt_secret,
     _fetch_google_oauth_token,
