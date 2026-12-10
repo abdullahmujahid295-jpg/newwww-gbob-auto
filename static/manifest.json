@@ -1,0 +1,17 @@
+{
+  "name": "GBOB Master",
+  "short_name": "GBOB",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b141b",
+  "theme_color": "#0e9f8e",
+  "description": "GBOB business management portal",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
