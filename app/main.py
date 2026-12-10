@@ -35,8 +35,8 @@ from sqlalchemy import event, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, with_loader_criteria
 
-from backend.gbob.database import SessionLocal, engine, get_db
-from backend.gbob.models import (
+from app.database import SessionLocal, engine, get_db
+from app.models import (
     ActivityLog,
     AppState,
     Backlink,
@@ -67,7 +67,7 @@ from backend.gbob.models import (
     Workspace,
     WorkspaceOwned,
 )
-from backend.gbob.schemas import (
+from app.schemas import (
     BacklinkInput,
     ClientInput,
     CommunicationInput,
@@ -79,7 +79,7 @@ from backend.gbob.schemas import (
     VendorInput,
     WebsiteInput,
 )
-from backend.gbob.security import (
+from app.security import (
     check_login_rate_limit,
     check_signup_rate_limit,
     create_access_token,

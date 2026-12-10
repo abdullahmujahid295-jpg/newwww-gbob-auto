@@ -5,8 +5,8 @@ from unittest.mock import patch
 from googleapiclient.errors import HttpError
 from httplib2 import Response
 
-from backend.gbob.models import EmailAccount, GmailWatch, User
-from backend.pubsub_worker import process_notification
+from app.models import EmailAccount, GmailWatch, User
+from app.pubsub_worker import process_notification
 
 
 class FakeRequest:
@@ -97,10 +97,10 @@ class PubSubWorkerTests(unittest.TestCase):
             {"emailAddress": self.account.account_email, "historyId": "123"}
         ).encode("utf-8")
         with (
-            patch("backend.pubsub_worker.SessionLocal", return_value=self.session),
-            patch("backend.pubsub_worker._gmail_credentials", return_value="credentials"),
-            patch("backend.pubsub_worker.build", return_value=gmail),
-            patch("backend.pubsub_worker._sync_gmail_account", sync),
+            patch("app.pubsub_worker.SessionLocal", return_value=self.session),
+            patch("app.pubsub_worker._gmail_credentials", return_value="credentials"),
+            patch("app.pubsub_worker.build", return_value=gmail),
+            patch("app.pubsub_worker._sync_gmail_account", sync),
         ):
             process_notification(payload)
 

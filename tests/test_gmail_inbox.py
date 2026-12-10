@@ -5,9 +5,9 @@ import unittest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from backend import main
-from backend.gbob.database import Base
-from backend.gbob.models import EmailAccount, EmailMessage, EmailThread, User, Workspace
+from app import main
+from app.database import Base
+from app.models import EmailAccount, EmailMessage, EmailThread, User, Workspace
 
 
 class GmailInboxTests(unittest.TestCase):

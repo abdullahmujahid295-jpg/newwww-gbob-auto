@@ -15,8 +15,8 @@ database_url = os.environ.get("DATABASE_URL")
 if database_url:
     config.set_main_option("sqlalchemy.url", database_url.replace("%", "%%"))
 
-from backend.gbob.database import Base
-from backend.gbob import models  # noqa: F401
+from app.database import Base
+from app import models  # noqa: F401
 
 target_metadata = Base.metadata
 

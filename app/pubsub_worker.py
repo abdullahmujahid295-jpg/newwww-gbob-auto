@@ -7,9 +7,9 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from sqlalchemy import func, select
 
-from backend.gbob.database import SessionLocal
-from backend.gbob.models import EmailAccount, GmailWatch, User
-from backend.main import _gmail_credentials, _sync_gmail_account
+from app.database import SessionLocal
+from app.models import EmailAccount, GmailWatch, User
+from app.main import _gmail_credentials, _sync_gmail_account
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)

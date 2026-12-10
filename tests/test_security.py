@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import jwt
 
-from backend.gbob.security import SECRET_KEY, create_access_token
+from app.security import SECRET_KEY, create_access_token
 
 
 class AccessTokenTests(unittest.TestCase):

@@ -6,10 +6,11 @@ This repository is website-only. The optional Progressive Web App features run i
 
 ## Project structure
 
-- `frontend/` contains the browser app and static assets.
-- `backend/` contains the FastAPI app, database models, migrations, and Python dependencies.
+- `app/` contains the FastAPI entry point and database modules; `app/routes/` and `app/services/` are package folders for backend organization.
+- `frontend/` contains `index.html`, CSS, JavaScript, and browser assets.
+- `alembic/` and `alembic.ini` contain database migrations and configuration.
 - `tests/` contains backend tests.
-- Docker, Render, and local environment configuration stay at the repository root.
+- `requirements.txt` and deployment configuration stay at the repository root.
 
 ## Run locally with PostgreSQL
 
@@ -28,14 +29,14 @@ This repository is website-only. The optional Progressive Web App features run i
 
    python -m venv venv
    .\venv\Scripts\Activate.ps1
-   pip install -r backend/requirements.txt
+   pip install -r requirements.txt
    ```
 
 4. Apply database migrations and start the web server:
 
    ```powershell
-   .\venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head
-   .\venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+   .\venv\Scripts\python.exe -m alembic upgrade head
+   .\venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
    ```
 5. Open <http://127.0.0.1:8000> and sign in with `ADMIN_USERNAME` and `ADMIN_PASSWORD` from `.env`.
 
@@ -60,7 +61,7 @@ Browser/system push is optional and requires the three VAPID environment variabl
 
 ## Development without Docker
 
-Set `DATABASE_URL=sqlite:///gbob.db` in `.env`, then run `.\venv\Scripts\python.exe -m alembic -c backend/alembic.ini upgrade head` and the same Uvicorn command. SQLite is for local development; use PostgreSQL for the intended deployment.
+Set `DATABASE_URL=sqlite:///gbob.db` in `.env`, then run `.\venv\Scripts\python.exe -m alembic upgrade head` and the same Uvicorn command. SQLite is for local development; use PostgreSQL for the intended deployment.
 
 ## Current implementation status
 
@@ -74,7 +75,7 @@ The PostgreSQL build now includes normalized vendor, order, CRM, website, backli
 - Vendor access: vendor role accounts with orders restricted to the linked vendor.
 - CSV import/export and Excel report export are available.
 
-Gmail watch and the pull-based Pub/Sub worker require `GOOGLE_CLOUD_PROJECT`, `PUBSUB_TOPIC`, and `PUBSUB_SUBSCRIPTION`, plus Google Application Default Credentials with Pub/Sub subscriber access. Connect a Gmail account in the website, then run `python -m backend.watch_gmail` to start or renew watches for connected accounts and `python -m backend.pubsub_worker` in a separate process to consume notifications. The worker reads and advances each account's Gmail history cursor in PostgreSQL; it does not use a shared `history_id.json` file. The optional authenticated push endpoint additionally requires `GMAIL_PUBSUB_SECRET`. Reply classification uses local rules by default and optional `OPENAI_API_KEY` AI classification. Browser push requires `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_CLAIMS_EMAIL` in `.env`; users then enable permission per browser from Notifications. Production delivery requires HTTPS (localhost is suitable for development); iPhone and iPad generally require the site to be installed as a PWA. Notification email delivery is not configured. Production HTTPS and Docker Desktop still require host infrastructure; the project includes Docker app/database services and a Dockerfile.
+Gmail watch and the pull-based Pub/Sub worker require `GOOGLE_CLOUD_PROJECT`, `PUBSUB_TOPIC`, and `PUBSUB_SUBSCRIPTION`, plus Google Application Default Credentials with Pub/Sub subscriber access. Connect a Gmail account in the website, then run `python -m app.watch_gmail` to start or renew watches for connected accounts and `python -m app.pubsub_worker` in a separate process to consume notifications. The worker reads and advances each account's Gmail history cursor in PostgreSQL; it does not use a shared `history_id.json` file. The optional authenticated push endpoint additionally requires `GMAIL_PUBSUB_SECRET`. Reply classification uses local rules by default and optional `OPENAI_API_KEY` AI classification. Browser push requires `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_CLAIMS_EMAIL` in `.env`; users then enable permission per browser from Notifications. Production delivery requires HTTPS (localhost is suitable for development); iPhone and iPad generally require the site to be installed as a PWA. Notification email delivery is not configured. Production HTTPS and Docker Desktop still require host infrastructure; the project includes Docker app/database services and a Dockerfile.
 
 ## Production and security
 
