@@ -26,15 +26,16 @@ This repository is website-only. The optional Progressive Web App features run i
 3. Create and activate a Python environment, then install dependencies:
 
    ```powershell
-
    python -m venv venv
    .\venv\Scripts\Activate.ps1
    pip install -r requirements.txt
    ```
-
 4. Apply database migrations and start the web server:
 
+   Clear any stale `DATABASE_URL` override in the current PowerShell session so the app uses the value from `.env`:
+
    ```powershell
+   Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue
    .\venv\Scripts\python.exe -m alembic upgrade head
    .\venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8002
    ```
